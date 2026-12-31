@@ -13,12 +13,12 @@ Lightweight, zero-dependency Windows GPU guard that pauses local LLM inference (
 ## Quick start (Windows)
 
 1. Download `shale-windows-amd64.exe` from Releases to `D:\basalt\shale.exe`.
-2. Register the background daemon Scheduled Task:
+2. Register the headless background daemon Scheduled Task (`S4U`, zero console window):
 
 ```powershell
-$action = New-ScheduledTaskAction -Execute "D:\basalt\shale.exe" -Argument "daemon --task BasaltServer --process basalt.exe --cooldown 60s"
-$trigger = New-ScheduledTaskTrigger -AtLogOn
-$principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest
+$action = New-ScheduledTaskAction -Execute "D:\basalt\shale.exe" -Argument "daemon --task BasaltServer --process basalt.exe --cooldown 60s" -WorkingDirectory "D:\basalt"
+$trigger = New-ScheduledTaskTrigger -AtStartup
+$principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType S4U -RunLevel Highest
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit (New-TimeSpan -Days 0)
 Register-ScheduledTask -TaskName "ShaleGuard" -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force
 Start-ScheduledTask -TaskName "ShaleGuard"

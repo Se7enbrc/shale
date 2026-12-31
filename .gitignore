@@ -1,0 +1,5 @@
+/shale
+/shale.exe
+dist/
+*.exe
+.DS_Store
